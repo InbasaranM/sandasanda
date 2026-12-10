@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secret Santa Room</title>
+<meta name="claude:search" content="A Secret Santa game room for up to six friends on their phones. Create a room, join with a code, draw names, send unsigned clues and reveal the Santas. Gift exchange, Secret Sanda.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5f1;--card:#fff;--ink:#12362b;--red:#c02f45;--line:#bcd4c8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e241d;--card:#16342a;--ink:#e8f4ee;--red:#e25266;--line:#2e5546;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e241d;--card:#16342a;--ink:#e8f4ee;--red:#e25266;--line:#2e5546;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Baloo Thambi 2",system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:20px 16px 40px}
+h1{font-size:2.4rem;line-height:1.05;margin:0 0 12px}h2{margin:22px 0 4px;font-size:1.25rem}
+input,select,button{font:inherit;width:100%;padding:12px;margin-top:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+button{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}button.alt{background:none;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.5}ul{padding:0;list-style:none}li{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#tag{background:var(--red);color:#fff;text-align:center;padding:44px 16px 30px;border-radius:60px 60px 16px 16px;margin-top:14px;position:relative;font-size:2rem;font-weight:800;overflow-wrap:anywhere}
+#tag:before{content:"";position:absolute;top:14px;left:calc(50% - 9px);width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.code{font-size:2rem;font-weight:800;letter-spacing:.2em}[hidden]{display:none}
+html:root:root{--bg:#0b1d3a;--card:#14305a;--ink:#f4f8ff;--red:#c62f43;--line:#3c5f92;color-scheme:dark}
+body{min-height:100vh;background:linear-gradient(#081530,#14376a) fixed}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#lights{display:flex;justify-content:space-between;border-top:2px solid #2f7d4f}
+#lights i{width:12px;height:17px;border-radius:50%;background:#ffd45a;animation:tw 1.6s infinite alternate}#lights i:nth-child(3n){background:#ff5d6c}#lights i:nth-child(3n+1){background:#5fe08c;animation-delay:.8s}
+@keyframes tw{to{opacity:.35}}
+#santa{display:flex;gap:10px;align-items:center;margin:12px 0}#santa button{width:auto;margin:0;font-size:2.6rem;padding:4px 12px;border-radius:50%}
+#bubble{margin:0;background:#fff;color:#12233f;border-radius:16px;padding:10px 14px}
+#santa.talk button{animation:bob .35s infinite alternate}@keyframes bob{to{transform:rotate(9deg) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#snow{display:none}}
+body{background:radial-gradient(circle at 82% 9%,#fff6d5 0 26px,#fff6d533 34px,transparent 110px),linear-gradient(#040a1c,#102a5c 60%,#2b4d86) fixed}
+#sky,#drift{position:fixed;left:0;width:100%;pointer-events:none}#sky{top:0;height:100%;z-index:-1}#drift{bottom:0;height:130px;z-index:6}
+main{padding-bottom:160px}
+#lights{position:relative;border:0;height:52px;cursor:pointer}
+#lights svg{position:absolute;width:100%;height:30px}
+#lights i{--c:#ffd45a;background:var(--c);box-shadow:0 0 10px 3px var(--c);animation:chase 1.2s infinite;margin-top:var(--y)}
+#lights i:nth-child(4n+1){--c:#ff4d63}#lights i:nth-child(4n+2){--c:#4dff9a}#lights i:nth-child(4n+3){--c:#4db8ff}
+@keyframes chase{50%{opacity:.2;box-shadow:none}}
+h1{text-align:center;font-size:2.7rem;text-shadow:0 0 18px #ffd45a99;animation:rise 1.4s both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.9);filter:blur(8px)}}
+#days{text-align:center}
+#room,#home{background:#0d2148cc;border:1px solid #ffffff30;border-radius:20px;padding:14px;box-shadow:0 18px 40px #0008}
+h1{font-size:3.1rem;background:linear-gradient(100deg,#ffd45a,#fff7d6,#ffb02e,#ffd45a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 14px #ffb02e88);animation:rise 1.4s both,shine 5s linear infinite}
+@keyframes shine{to{background-position:-300% 0}}
+#room,#home{background:#0d2148b0;backdrop-filter:blur(10px);border:2px solid #ffd45a80;box-shadow:0 0 30px #ffd45a33,0 20px 50px #000a}
+button{background:linear-gradient(180deg,#e8455a,#9d1730);box-shadow:0 6px 18px #c62f4380}button:active{transform:scale(.96)}
+#tree{display:block;width:100%;height:230px}
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#173a75,#030817 75%);transition:opacity .9s,transform .9s}
+#intro button{width:auto;font-size:7rem;background:none;border:0;box-shadow:none;animation:shake 1.6s infinite}
+#intro p{font-size:1.5rem;font-weight:800;color:#ffd45a}
+#intro.gone{opacity:0;transform:scale(1.5);pointer-events:none;visibility:hidden;transition:opacity .9s,transform .9s,visibility 0s .9s}
+@keyframes shake{0%,60%,100%{transform:none}70%{transform:rotate(-12deg) scale(1.1)}80%{transform:rotate(12deg) scale(1.1)}}
+#santa button{width:auto;padding:4px;background:none;border:0;box-shadow:none}
+#santa.talk #mouth{transform-origin:50px 71px;animation:chat .22s infinite alternate}@keyframes chat{to{transform:scaleY(2.6)}}
+</style></head><body><main>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<h1>🎄 Secret Santa Room</h1>
+<div id="days"></div>
+<div id="santa"><button id="ho" aria-label="Hear Santa speak"><svg viewBox="0 0 100 100" width="96" height="96"><circle cx="50" cy="46" r="27" fill="#ffd0b0"/><path d="M20 36Q34-6 68 10Q92 22 88 52L74 34Z" fill="#d6203c"/><circle cx="88" cy="55" r="8" fill="#fff"/><rect x="18" y="28" width="62" height="12" rx="6" fill="#fff"/><path d="M22 50Q14 98 50 98Q86 98 78 50Q66 66 50 60Q34 66 22 50Z" fill="#fff"/><circle cx="40" cy="46" r="3.5" fill="#1b2b4a"/><circle cx="60" cy="46" r="3.5" fill="#1b2b4a"/><circle cx="31" cy="55" r="5" fill="#ff8d8d" opacity=".6"/><circle cx="69" cy="55" r="5" fill="#ff8d8d" opacity=".6"/><ellipse id="mouth" cx="50" cy="71" rx="8" ry="3" fill="#7a1a2a"/><circle cx="50" cy="55" r="6" fill="#f29a86"/><path d="M50 61Q36 56 28 68Q42 74 50 64Q58 74 72 68Q64 56 50 61Z" fill="#eef3fa"/></svg></button><p id="bubble" aria-live="polite">Tap me, and I’ll talk!</p></div>
+<p id="msg" role="status">Connecting…</p>
+<section id="home" hidden>
+<input id="name" maxlength="20" placeholder="Your name">
+<input id="budget" maxlength="12" placeholder="Gift budget, e.g. ₹300">
+<button id="create">Create room</button>
+<h2>Have a code?</h2>
+<input id="code" maxlength="5" placeholder="Room code" autocapitalize="characters">
+<button id="join" class="alt">Join room</button>
+</section>
+<section id="room" hidden>
+<div>Room code <div class="code" id="rc"></div><div id="bud"></div></div>
+<h2 id="count"></h2><ul id="list"></ul>
+<button id="start">Draw names</button>
+<div id="game" hidden>
+<div id="tag"></div><button id="peek" class="alt">Show my person</button>
+<h2>Send a clue to your person</h2>
+<input id="note" maxlength="140" placeholder="Your Santa is closer than you think"><button id="send">Send without name</button>
+<h2>Clues for you</h2><ul id="inbox"></ul>
+<button id="reveal">Reveal all Santas</button>
+<ul id="all"></ul>
+</div>
+<button id="leave" class="alt">Back to start</button>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+let db,me,code,room,players=[],notes=[],subs=[],shown=false,busy=false;
+const say=t=>$('msg').textContent=t||'';
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const fail=()=>say('That didn’t save. Check your internet and that the owner gave you access to play, then try again.');
+async function run(fn){if(busy)return;busy=true;say('');try{await fn()}catch(e){fail()}busy=false}
+const nameOf=id=>(players.find(p=>p.id===id)||{}).name||'Someone';
+function items(id,arr){$(id).replaceChildren(...arr.map(t=>{const l=document.createElement('li');l.textContent=t;return l}))}
+function render(){
+ if(!room)return;
+ const map=room.map?JSON.parse(atob(room.map)):null,host=room.host===me;
+ $('rc').textContent=code;$('bud').textContent=room.budget?'Budget: '+room.budget:'';
+ $('count').textContent=players.length+' of 6 joined';
+ items('list',players.map(p=>p.name+(p.id===me?' (you)':'')+(p.id===room.host?', host':'')));
+ $('start').hidden=!host;$('start').disabled=players.length<3;$('start').textContent=map?(sure?'Tap again to shuffle':'Shuffle names again'):'Draw names';
+ $('game').hidden=!map;if(!map)return;
+ const mine=map[me];
+ $('tag').textContent=!mine?'Names already drawn':shown?nameOf(mine):'🎁 Secret';
+ $('peek').textContent=shown?'Hide my person':'Show my person';
+ items('inbox',notes.filter(n=>n.to===me&&n.round===room.round).map(n=>n.text));
+ $('reveal').hidden=!host||room.revealed;
+ items('all',room.revealed?Object.keys(map).map(g=>nameOf(g)+' was Santa for '+nameOf(map[g])):[]);
+}
+function open(c){
+ code=c;store('santa',c);subs.forEach(u=>u());shown=false;players=[];notes=[];
+ $('home').hidden=true;$('room').hidden=false;
+ subs=[db.doc('rooms/'+c).onSnapshot(s=>{if(s.exists){room=s.data();render()}},fail),
+ db.collection('rooms/'+c+'/players').onSnapshot(s=>{players=s.docs.map(d=>({id:d.id,name:d.data().name}));render()},fail),
+ db.collection('rooms/'+c+'/notes').onSnapshot(s=>{notes=s.docs.map(d=>d.data());render()},fail)];
+}
+const myName=()=>{const n=$('name').value.trim();if(!n)say('Type your name first.');return n};
+const rand=()=>Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X');
+$('create').onclick=()=>run(async()=>{const n=myName();if(!n)return;const c=rand();
+ await db.doc('rooms/'+c).set({host:me,budget:$('budget').value.trim(),map:'',revealed:false});
+ await db.doc('rooms/'+c+'/players/'+me).set({name:n});open(c)});
+$('join').onclick=()=>run(async()=>{const c=$('code').value.trim().toUpperCase();
+ if(!/^[A-Z0-9]{5}$/.test(c))return say('Enter the 5-character room code.');
+ const r=await db.doc('rooms/'+c).get();if(!r.exists)return say('No room with that code.');
+ const list=(await db.collection('rooms/'+c+'/players').get()).docs;
+ if(!list.some(d=>d.id===me)){
+  const n=myName();if(!n)return;
+  if(r.data().map)return say('Names are already drawn in this room.');
+  if(list.length>=6)return say('This room is full.');
+  await db.doc('rooms/'+c+'/players/'+me).set({name:n})}
+ open(c)});
+let sure=false;
+$('start').onclick=()=>{if(room.map&&!sure){sure=true;render();return}sure=false;run(async()=>{const a=players.slice(0,6).map(p=>p.id);
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ const m={};a.forEach((id,i)=>m[id]=a[(i+1)%a.length]);
+ await db.doc('rooms/'+code).update({map:btoa(JSON.stringify(m)),round:Date.now(),revealed:false});shown=false;armed=false;$('reveal').textContent='Reveal all Santas';render()})};
+$('peek').onclick=()=>{shown=!shown;render()};
+$('send').onclick=()=>run(async()=>{const t=$('note').value.trim(),map=JSON.parse(atob(room.map));if(!t||!map[me])return;
+ await db.doc('rooms/'+code+'/notes/'+rand()+rand()).set({to:map[me],text:t,round:room.round});$('note').value='';say('Clue sent.')});
+let armed=false;
+$('reveal').onclick=()=>{if(!armed){armed=true;$('reveal').textContent='Tap again to reveal to everyone';return}
+ run(()=>db.doc('rooms/'+code).update({revealed:true}))};
+$('leave').onclick=()=>{subs.forEach(u=>u());subs=[];room=null;store('santa','');$('room').hidden=true;$('home').hidden=false;say('')};
+(async()=>{
+ try{db=await window.claude?.use('db');const u=await window.claude?.use('user');me=await u?.id()}catch(e){}
+ if(!db||!me)return say('Sign in to Claude and open the shared link to play.');
+ say('');const c=store('santa');if(c)open(c);else $('home').hidden=false;
+})();
+</script>
+<script>
+(()=>{
+const q=i=>document.getElementById(i);
+function santa(t){q('bubble').textContent=t;const s=window.speechSynthesis;if(!s)return;s.cancel();
+ const u=new SpeechSynthesisUtterance(t);u.pitch=.6;u.rate=.9;u.lang='en-IN';
+ u.onstart=()=>q('santa').classList.add('talk');u.onend=u.onerror=()=>q('santa').classList.remove('talk');s.speak(u)}
+const lines=['Ho ho ho! Merry Christmas!','Keep your secret safe, my friend.','Have you bought your gift yet?','I am checking my list twice!'];
+let n=0;q('ho').onclick=()=>santa(lines[n++%lines.length]);
+const on=(id,t)=>q(id).addEventListener('click',()=>santa(t));
+on('create','Ho ho ho! Let us open a new room.');on('join','Welcome to the party!');on('send','My elves will deliver your clue.');on('peek','Shh! This is our little secret.');on('start','Time to mix the names!');
+let seen=0;new MutationObserver(()=>{const c=q('all').children.length;if(c&&!seen){santa('Surprise! All the Santas are revealed. Merry Christmas!');flakes.forEach(f=>{f.y=Math.random()*-innerHeight;f.v=3+Math.random()*3})}seen=c}).observe(q('all'),{childList:true});
+const d=Math.ceil((new Date(new Date().getFullYear(),11,25)-new Date())/864e5);
+q('days').textContent=d>0?d+(d===1?' day':' days')+' to Christmas':'Merry Christmas!';
+const c=q('snow'),x=c.getContext('2d');let px=-999,py=-999;
+const size=()=>{c.width=innerWidth;c.height=innerHeight};size();addEventListener('resize',size);
+const flakes=Array.from({length:110},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,v:.5+Math.random(),dx:0}));
+const move=e=>{px=e.clientX;py=e.clientY},off=()=>{px=py=-999};
+addEventListener('pointermove',move);addEventListener('pointerdown',move);addEventListener('pointerup',off);addEventListener('pointercancel',off);
+addEventListener('touchmove',e=>move(e.touches[0]),{passive:true});addEventListener('touchend',off);
+(function draw(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff';
+ for(const f of flakes){const a=f.x-px,b=f.y-py,h=Math.hypot(a,b);if(h<80&&h>0){f.dx+=a/h*1.2;f.y+=b/h*3}
+  f.dx*=.93;f.x+=f.dx+Math.sin(f.y/40)*.3;f.y+=f.v;
+  if(f.y>c.height){f.y=-5;f.x=Math.random()*c.width;f.v=.5+Math.random()}
+  x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}
+ requestAnimationFrame(draw)})();
+})();
+</script>
+<script>
+(()=>{
+const L=document.getElementById('lights'),N=14;
+L.innerHTML='<svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 2Q25 34 50 4Q75 34 100 2" fill="none" stroke="#2f7d4f" stroke-width="1"/></svg>';
+const bulbs=Array.from({length:N},(_,i)=>{const b=document.createElement('i'),t=(i+.5)/N*2%1;b.style.setProperty('--y',(3+60*t*(1-t))+'px');L.append(b);return b});
+let mode=0;const set=()=>bulbs.forEach((b,i)=>b.style.animationDelay=[i*.12,(i%2)*.6,0][mode]+'s');set();
+L.onclick=()=>{mode=(mode+1)%3;set()};
+let mx=0;addEventListener('pointermove',e=>mx=e.clientX/innerWidth-.5);
+function scene(s,W,H,t){
+ const O=(x,y,r,c)=>{s.fillStyle=c;s.beginPath();s.arc(x,y,r,0,7);s.fill()};
+ const Q=(pts,c)=>{s.fillStyle=c;s.beginPath();pts.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));s.fill()};
+ const m=W*.8,n=H*.14,g=s.createRadialGradient(m,n,20,m,n,160);g.addColorStop(0,'#fff3c488');g.addColorStop(1,'#fff3c400');O(m,n,160,g);O(m,n,46,'#fff6d5');O(m-14,n-10,10,'#eadfae');O(m+16,n+12,7,'#eadfae');O(m+8,n-22,4,'#eadfae');
+ [['#3a5f9e',.52,90,8],['#24457f',.64,70,18],['#c9ddf5',.8,38,30]].forEach(([c,y,a,d],k)=>{const p=[[-50,H]];for(let x=-50;x<=W+50;x+=24)p.push([x+mx*d,H*y+Math.sin(x/95+k*2)*a*.6+Math.sin(x/41+k)*a*.25]);p.push([W+50,H]);Q(p,c)});
+ const pine=(x,y,z,c)=>{for(let i=0;i<3;i++){const u=y-z+i*z*.25,w=z*(.18+i*.08);Q([[x,u],[x+w,u+z*.42],[x-w,u+z*.42]],c);Q([[x,u],[x+w*.35,u+z*.15],[x,u+z*.11],[x-w*.35,u+z*.15]],'#fff')}};
+ for(let i=0;i*62<W+60;i++)pine(i*62+mx*40,H*.82+(i*29%30),70+i*37%60,i%2?'#0c3b3a':'#12504a');
+ for(let i=0;i*140<W+140;i++){const x=i*140+20+mx*55,y=H-125;s.fillStyle=i%2?'#8d2f3f':'#7a4a2c';s.fillRect(x,y,62,55);Q([[x-9,y+2],[x+31,y-34],[x+71,y+2]],'#f2f8ff');s.shadowColor='#ffc14d';s.shadowBlur=14+5*Math.sin(t/300+i);s.fillStyle='#ffd45a';s.fillRect(x+9,y+13,14,15);s.fillRect(x+39,y+13,14,15);s.shadowBlur=0}
+ const f=t/10000%1;if(f<.7){s.save();s.translate(f/.7*(W+300)-170,H*.22-Math.sin(f*7)*35);s.strokeStyle='#ffd45a';s.lineWidth=2;
+  Q([[0,0],[34,0],[40,-18],[28,-12],[6,-12],[0,-22]],'#d6334a');O(17,-24,8,'#d6334a');O(19,-35,5,'#ffd9c2');O(11,-22,8,'#8a5a30');
+  s.beginPath();s.moveTo(-4,6);s.quadraticCurveTo(30,10,45,-2);s.moveTo(34,-8);s.lineTo(122,-14);s.stroke();
+  for(const x of [62,104]){const l=Math.sin(t/90+x)*7;s.fillStyle='#b57a45';s.beginPath();s.ellipse(x,-12,14,7,0,0,7);s.fill();O(x+15,-23,6,'#b57a45');s.strokeStyle='#e8c9a0';s.beginPath();s.moveTo(x+15,-28);s.lineTo(x+10,-40);s.moveTo(x+15,-28);s.lineTo(x+22,-39);s.moveTo(x-8,-8);s.lineTo(x-12+l,7);s.moveTo(x+8,-8);s.lineTo(x+12-l,7);s.stroke()}
+  O(120,-22,3,'#ff4d63');for(let i=1;i<14;i++)O(-i*11,Math.sin(i+t/120)*6-4,Math.max(3-i*.2,.6),'#ffe79a');s.restore()}
+}
+const make=id=>{const c=document.createElement('canvas');c.id=id;c.setAttribute('aria-hidden','true');document.body.append(c);return c};
+const sky=make('sky'),dr=make('drift'),s=sky.getContext('2d'),d=dr.getContext('2d');
+const stars=Array.from({length:90},()=>[Math.random(),Math.random()*.65,Math.random()*6]);
+let W,H,h=[];const size=()=>{W=sky.width=dr.width=innerWidth;H=sky.height=innerHeight;dr.height=130;h=Array.from({length:Math.ceil(W/8)+1},(_,i)=>h[i]??30)};size();addEventListener('resize',size);
+const wipe=(x,y)=>{if(y<H-150)return;for(let i=0;i<h.length;i++){const k=Math.abs(i*8-x);if(k<45)h[i]=Math.max(0,h[i]-(45-k)/4)}};
+addEventListener('pointermove',e=>wipe(e.clientX,e.clientY));addEventListener('pointerdown',e=>wipe(e.clientX,e.clientY));
+addEventListener('touchmove',e=>wipe(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+(function draw(t){
+ s.clearRect(0,0,W,H);
+ for(const [x,y,p] of stars){s.globalAlpha=.4+.6*Math.abs(Math.sin((t||0)/900+p));s.fillStyle='#fff';s.fillRect(x*W,y*H,2,2)}
+ s.globalAlpha=1;scene(s,W,H,t||0);
+ d.clearRect(0,0,W,130);d.fillStyle='#eaf4ff';d.beginPath();d.moveTo(0,130);
+ for(let i=0;i<h.length;i++){if(h[i]<75&&Math.random()<.04)h[i]+=1.2;const a=h[i-1]??h[i],b=h[i+1]??h[i];h[i]+=((a+b)/2-h[i])*.05;d.lineTo(i*8,130-h[i])}
+ d.lineTo(W,130);d.fill();requestAnimationFrame(draw)})();
+})();
+</script>
+<script>
+(()=>{
+const q=i=>document.getElementById(i),el=(t,id)=>{const e=document.createElement(t);e.id=id;return e};
+const intro=el('div','intro');intro.innerHTML='<button aria-label="Open the gift">🎁</button><p>Gift ah thora da!</p>';document.body.append(intro);
+const tree=el('canvas','tree');tree.setAttribute('aria-hidden','true');q('santa').before(tree);
+const fx=el('canvas','fx');fx.setAttribute('aria-hidden','true');fx.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:21';document.body.append(fx);
+const f=fx.getContext('2d'),g=tree.getContext('2d'),col=['#ffd45a','#ff4d63','#4dff9a','#4db8ff','#fff'];
+let P=[];const boom=(x,y)=>{const c=col[Math.random()*5|0];for(let i=0;i<60;i++){const a=Math.random()*7,v=1+Math.random()*5;P.push({x,y,u:Math.cos(a)*v,v:Math.sin(a)*v,l:1,c})}};
+const show=n=>{for(let i=0;i<n;i++)setTimeout(()=>boom(innerWidth*(.15+.7*Math.random()),innerHeight*(.1+.35*Math.random())),i*350)};
+intro.firstChild.onclick=()=>{intro.classList.add('gone');show(5);q('ho').click()};
+let seen=0;new MutationObserver(()=>{const c=q('all').children.length;if(c&&!seen)show(10);seen=c}).observe(q('all'),{childList:true});
+q('start').addEventListener('click',()=>show(3));
+const size=()=>{fx.width=innerWidth;fx.height=innerHeight};size();addEventListener('resize',size);
+tree.width=360;tree.height=230;tree.style.objectFit='contain';
+(function draw(t=0){
+ f.clearRect(0,0,fx.width,fx.height);
+ P=P.filter(p=>p.l>0);for(const p of P){p.x+=p.u;p.y+=p.v;p.v+=.06;p.u*=.98;p.l-=.014;f.globalAlpha=Math.max(p.l,0);f.fillStyle=p.c;f.fillRect(p.x,p.y,3,3)}f.globalAlpha=1;
+ g.clearRect(0,0,360,230);
+ for(let k=0;k<3;k++){g.strokeStyle=['#3dffb055','#4db8ff44','#c77dff33'][k];g.lineWidth=18;g.beginPath();for(let x=0;x<=360;x+=12)g.lineTo(x,45+k*22+Math.sin(x/60+t/900+k*2)*18);g.stroke()}
+ g.fillStyle='#6b3f22';g.fillRect(168,198,24,28);
+ g.fillStyle='#146b45';for(const [top,w,h] of [[22,48,70],[58,70,82],[100,94,102]]){g.beginPath();g.moveTo(180,top);g.lineTo(180+w,top+h);g.lineTo(180-w,top+h);g.fill()}
+ for(let i=0;i<34;i++){const y=45+i*4.6,w=(y-25)*.4,x=180+Math.sin(i*2.4)*w;g.fillStyle=col[i%5];g.shadowColor=col[i%5];g.shadowBlur=6+8*Math.abs(Math.sin(t/350+i));g.beginPath();g.arc(x,y,3.2,0,7);g.fill()}
+ g.font='34px serif';g.textAlign='center';g.fillText('⭐',180,32);g.shadowBlur=0;g.fillText('🎁',100,222);g.fillText('🎁',262,222);
+ requestAnimationFrame(draw)})();
+})();
+</script></body></html>
